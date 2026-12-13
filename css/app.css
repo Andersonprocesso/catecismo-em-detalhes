@@ -79,7 +79,7 @@ h2 { font-size: 1.35rem; margin: 0; }
   border: 0; border-radius: 14px; padding: 12px 16px; min-height: 48px;
 }
 .primario { background: var(--vinho); color: #fff; }
-.secundario { background: transparent; color: var(--vinho); border: 1px solid var(--fio); }
+.secundario { background: transparent; color: var(--vinho); border: 1px solid var(--fio); text-decoration: none; display: inline-flex; align-items: center; }
 .cartao, .item, .dia, .termo {
   background: var(--papel);
   border-radius: 18px;

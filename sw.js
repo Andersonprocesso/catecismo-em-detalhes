@@ -1,4 +1,4 @@
-const CACHE = "ced-v1";
+const CACHE = "ced-v2";
 const ARQUIVOS = ["/", "/index.html", "/css/app.css", "/js/app.js", "/data/conteudo.json", "/manifest.webmanifest"];
 
 self.addEventListener("install", (evento) => {

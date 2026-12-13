@@ -82,17 +82,31 @@ function inicio() {
   const continuar = ultimo
     ? `<a class="cartao continuar" href="#/mapa/${ultimo.id}"><small>Continuar</small><strong>${html(ultimo.titulo)}</strong><span class="faixa">${faixa(ultimo)}</span></a>`
     : "";
+  const dia = diaAtual();
+  const mapaDia = mapaPorId(dia.mapa);
+  const nDuvidas = estado.dados.mapas.reduce((n, m) => n + (m.duvidas?.length || 0), 0);
   const partes = estado.dados.partes.map((p) => {
     const n = mapasDaParte(p.id).length;
     return `<a class="item" href="#/parte/${p.id}"><strong>${html(p.titulo)}</strong><small>${html(p.frase)}</small><span class="faixa">${n} mapas · § ${p.de}–${p.ate}</span></a>`;
   }).join("");
   main.innerHTML = `
     <h1>O Catecismo, em mapas curtos</h1>
-    <p class="olho">Do parágrafo 1 ao 2865, na ordem do livro. Cada mapa é uma explicação de estudo. O texto oficial você confere no Catecismo, no número indicado.</p>
+    <p class="olho">${estado.dados.mapas.length} mapas, ${nDuvidas} dúvidas e ${estado.dados.termos.length} termos. Do parágrafo 1 ao 2865. Cada mapa é explicação nossa. O texto oficial está no livro, no número indicado.</p>
     <form class="busca" id="form-busca">
       <input name="q" type="search" enterkeyhint="search" placeholder="Palavra ou número, como 1031" aria-label="Buscar">
       <button class="primario" type="submit">Buscar</button>
     </form>
+    <a class="cartao continuar" href="#/mapa/${mapaDia.id}">
+      <small>Hoje, dia ${dia.dia} de 30 · um pouco de Bíblia e uma oração</small>
+      <strong>${html(mapaDia.titulo)}</strong>
+      <span class="faixa">Bíblia: ${html(dia.leitura)}</span>
+      <p>${html(dia.oracao)}</p>
+    </a>
+    <div class="acoes">
+      <a class="secundario" href="#/plano">Plano do dia</a>
+      <a class="secundario" href="#/duvidas">Dúvidas</a>
+      <a class="secundario" href="#/dicionario">Dicionário</a>
+    </div>
     ${continuar}
     <div class="lista">${partes}</div>`;
   ligarBusca();
@@ -111,6 +125,21 @@ function ligarBusca() {
     ev.preventDefault();
     irParaBusca(ev.target.q.value.trim());
   };
+}
+
+function diaAtual() {
+  return estado.dados.plano.find((d) => !estado.dias.has(d.dia)) || estado.dados.plano.at(-1);
+}
+
+function telaDuvidas() {
+  desenhar("inicio", true);
+  const blocos = [];
+  for (const m of estado.dados.mapas) {
+    for (const d of m.duvidas || []) {
+      blocos.push(`<a class="item" href="#/mapa/${m.id}"><strong>${html(d.p)}</strong><small>${html(m.titulo)} · ${faixa(m)}</small></a>`);
+    }
+  }
+  main.innerHTML = `<h1>Dúvidas respondidas</h1><p class="olho">${blocos.length} perguntas, cada uma ligada ao mapa e ao parágrafo.</p><div class="lista">${blocos.join("")}</div>`;
 }
 
 function telaMapas() {
@@ -204,7 +233,7 @@ function telaBusca(q) {
 
 function telaPlano() {
   desenhar("plano");
-  const hoje = estado.dados.plano.find((d) => !estado.dias.has(d.dia)) || estado.dados.plano.at(-1);
+  const hoje = diaAtual();
   const dias = estado.dados.plano.map((d) => {
     const m = mapaPorId(d.mapa);
     const feito = estado.dias.has(d.dia) ? " · feito" : "";
@@ -307,6 +336,7 @@ function rota() {
   if (caminho === "mapa") return telaMapa(arg);
   if (caminho === "plano") return telaPlano();
   if (caminho === "dicionario") return telaDicionario();
+  if (caminho === "duvidas") return telaDuvidas();
   if (caminho === "eu") return telaEu();
   if (caminho === "busca") return telaBusca(arg || "");
   naoAchei();

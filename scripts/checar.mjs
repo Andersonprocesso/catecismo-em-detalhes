@@ -27,12 +27,14 @@ for (const m of data.mapas) {
 }
 
 const duvidas = data.mapas.reduce((n, m) => n + (m.duvidas?.length || 0), 0);
-if (duvidas < 20) erros.push(`dúvidas: ${duvidas}, mínimo 20`);
+if (data.mapas.length !== 131) erros.push(`mapas: ${data.mapas.length}, esperado 131`);
+if (duvidas < 121) erros.push(`dúvidas: ${duvidas}, mínimo 121`);
 if (data.plano.length !== 30) erros.push(`plano: ${data.plano.length}`);
+if (!data.plano.every((d) => d.leitura && d.oracao)) erros.push("plano sem bíblia ou oração");
 for (const dia of data.plano) {
   if (!vistos.has(dia.mapa)) erros.push(`plano dia ${dia.dia}: mapa ${dia.mapa}`);
 }
-if (data.termos.length < 48) erros.push(`termos: ${data.termos.length}`);
+if (data.termos.length !== 214) erros.push(`termos: ${data.termos.length}, esperado 214`);
 for (const t of data.termos) {
   if (!vistos.has(t.mapa)) erros.push(`termo ${t.termo}: mapa ${t.mapa}`);
   if (!t.definicao || t.definicao.length < 40) erros.push(`termo ${t.termo}: definição curta`);
